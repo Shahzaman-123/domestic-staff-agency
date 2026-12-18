@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #fbfaf6;
+  --color-sage: #5b7a5e;
+  --color-sage-deep: #3f5a43;
+  --color-sage-soft: #e6efe4;
+  --color-ink: #22281f;
+}
+
+body { background: #fbfaf6; color: #22281f; font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
+input, select, textarea { outline: none; }
+input:focus, select:focus, textarea:focus { border-color: #5b7a5e !important; box-shadow: 0 0 0 2px #e6efe4; }
+.print-only { display: none; }
+@media print {
+  .no-print, .screen-only { display: none !important; }
+  .print-only { display: block; color: #000; font-family: system-ui, "Segoe UI", Roboto, sans-serif; padding: 24px; }
+  .print-only h1 { font-size: 22px; font-weight: 700; margin: 0 0 2px; }
+  .print-only p { margin: 2px 0 10px; font-size: 13px; color: #333; }
+  .print-only table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .print-only th, .print-only td { border: 1px solid #999; padding: 6px 8px; text-align: left; }
+  .print-only th { background: #eee; }
+  .print-only .print-foot { margin-top: 14px; font-size: 12px; color: #555; }
+}

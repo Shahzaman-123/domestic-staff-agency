@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="House with person">
+  <title>Option 1 — House with person</title>
+  <rect width="128" height="128" rx="28" fill="#3f5a43"/>
+  <path d="M24 62 64 28l40 34" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 56v42h56V56" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="64" cy="70" r="8" fill="#cfe0cb"/>
+  <path d="M48 96c3-9 9-13 16-13s13 4 16 13" fill="none" stroke="#cfe0cb" stroke-width="7" stroke-linecap="round"/>
+</svg>

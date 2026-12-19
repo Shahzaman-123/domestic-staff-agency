@@ -207,7 +207,7 @@ function Shell({ data, update, session, setSessionState, print, printDoc }) {
             <Route path="/dashboard" element={g('/dashboard', <Dashboard data={data} update={update} session={session} />)} />
             <Route path="/workers" element={g('/workers', <Workers data={data} update={update} />)} />
             <Route path="/households" element={g('/households', <Households data={data} update={update} />)} />
-            <Route path="/placements" element={g('/placements', <Placements data={data} update={update} session={session} />)} />
+            <Route path="/placements" element={g('/placements', <Placements data={data} update={update} session={session} print={print} />)} />
             <Route path="/replacements" element={g('/replacements', <Replacements data={data} update={update} />)} />
             <Route path="/interviews" element={g('/interviews', <Interviews data={data} update={update} />)} />
             <Route path="/attendance" element={g('/attendance', <Attendance data={data} update={update} />)} />
@@ -229,14 +229,34 @@ function Shell({ data, update, session, setSessionState, print, printDoc }) {
     </div>
     {printDoc && (
       <div className="print-only">
-        <h1>{data.settings.agencyName}</h1>
-        <p>{data.settings.city} · {printDoc.title}</p>
-        {printDoc.subtitle && <p>{printDoc.subtitle}</p>}
+        <div className="print-head">
+          <img src="/favicon.svg" alt="" />
+          <div>
+            <h1>{data.settings.agencyName}</h1>
+            <p className="print-agency-sub">{data.settings.city} · Domestic Staff Agency</p>
+          </div>
+        </div>
+        <h2 className="print-title">{printDoc.title}</h2>
+        {printDoc.subtitle && <p className="print-sub">{printDoc.subtitle}</p>}
         <table>
           <thead><tr>{printDoc.head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
           <tbody>{printDoc.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
+          {printDoc.totalRow && (
+            <tfoot><tr className="print-total">{printDoc.totalRow.map((c, j) => <td key={j}>{c}</td>)}</tr></tfoot>
+          )}
         </table>
         {printDoc.foot && <p className="print-foot">{printDoc.foot}</p>}
+        {printDoc.signatures && (
+          <div className="print-signatures">
+            {printDoc.signatures.map((label) => (
+              <div key={label} className="print-signature">
+                <span className="print-signature-line" />
+                <span>{label} signature</span>
+                <span className="print-signature-date">Date: _______________</span>
+              </div>
+            ))}
+          </div>
+        )}
         <p className="print-foot">Printed {new Date().toLocaleString('en-GB')}</p>
       </div>
     )}
@@ -423,7 +443,8 @@ function Workers({ data, update }) {
         </select>
       </div>
       {rows.length === 0
-        ? <EmptyState title="No workers match" hint="Add a worker or clear the search and filters." />
+        ? <EmptyState title={data.workers.length === 0 ? 'No workers yet' : 'No workers match your search'}
+            hint={data.workers.length === 0 ? 'Add your first worker with the Add worker button above.' : 'No worker matches this search or filter. Clear the search or choose All to see the full roster.'} />
         : <div className="grid gap-4 md:grid-cols-2">
             {rows.map((w) => (
               <div key={w.id} className={card}>
@@ -512,7 +533,8 @@ function Households({ data, update }) {
         </select>
       </div>
       {rows.length === 0
-        ? <EmptyState title="No households match" hint="Add a household or clear the search and filters." />
+        ? <EmptyState title={data.households.length === 0 ? 'No households yet' : 'No households match your search'}
+            hint={data.households.length === 0 ? 'Add your first household with the Add household button above.' : 'No household matches this search or filter. Clear the search or choose All to see every client.'} />
         : <div className="grid gap-4 md:grid-cols-2">
             {rows.map((h) => {
               const reps = replacementCountFor(data, h.id);
@@ -541,7 +563,7 @@ function Households({ data, update }) {
   );
 }
 
-function Placements({ data, update, session }) {
+function Placements({ data, update, session, print }) {
   const owner = isOwner(session.role);
   const blank = { workerId: '', householdId: '', startDate: todayKey(), salary: '', commission: '', guaranteeDays: data.settings.defaultGuaranteeDays };
   const [form, setForm] = useState(blank);
@@ -599,6 +621,32 @@ function Placements({ data, update, session }) {
       } catch (err) { setError(err.message); }
     });
   }
+  const printAgreement = (p) => {
+    const w = workerById(data, p.workerId); const h = householdById(data, p.householdId);
+    const rows = [
+      ['Worker', `${w?.name || ''} (${cap(w?.role || '')})`],
+      ['Household', `${h?.name || ''} — ${h?.area || ''}`],
+      ['Start date', p.startDate],
+      ['Monthly salary', `${fmtRs(p.salary)} / month, paid by the household to the worker`],
+      ['Guarantee', `${p.guaranteeDays} days free replacement (ends ${guaranteeEnd(p)})`],
+    ];
+    // Commission money is owner-only: operators print the same agreement
+    // without any commission terms or figures.
+    if (owner) {
+      rows.push(['Agency commission',
+        `${fmtRs(p.commission)} one-time (${fmtRs(Math.min(p.commissionPaid, p.commission))} received, ${fmtRs(Math.max(0, p.commission - p.commissionPaid))} due) — ${commissionStatus(p)}`]);
+    }
+    rows.push(['Placement status', p.status + (p.isReplacement ? ' (replacement placement)' : '')]);
+    print({
+      title: 'Placement Agreement',
+      subtitle: `${w?.name || ''} placed at ${h?.name || ''} · ${h?.area || ''}`,
+      head: ['Term', 'Detail'],
+      rows,
+      foot: 'The agency guarantees a free replacement inside the guarantee period if the worker leaves. '
+        + 'Salary is paid monthly by the household. By signing, all parties accept the terms above.',
+      signatures: ['Worker', 'Household', 'Agency'],
+    });
+  };
   function startRep(p) {
     const reason = window.prompt('Why is a replacement needed?', 'Worker left');
     if (reason === null) return;
@@ -642,7 +690,8 @@ function Placements({ data, update, session }) {
         ))}
       </div>
       {rows.length === 0
-        ? <EmptyState title="No placements here" hint="Create a placement from an available worker and an open household." />
+        ? <EmptyState title={filter === 'All' ? 'No placements yet' : `No ${filter.toLowerCase()} placements`}
+            hint={filter === 'All' ? 'Create a placement from an available worker and an open household.' : `No placements match the ${filter} filter. Try another filter above.`} />
         : <div className="space-y-4">{rows.map((p) => {
             const w = workerById(data, p.workerId); const h = householdById(data, p.householdId);
             const gState = guaranteeState(p);
@@ -674,6 +723,7 @@ function Placements({ data, update, session }) {
                   {p.status === 'Active' && <button className={btnGhost} onClick={() => close(p)}>Close placement</button>}
                   {owner && p.commission > p.commissionPaid &&
                     <button className={btnGhost} onClick={() => markCommission(p)}>Mark commission received</button>}
+                  <button className={btnGhost} onClick={() => printAgreement(p)}>Print agreement</button>
                   <button className={btnGhost} onClick={() => startEdit(p)}>Edit</button>
                   <button className={btnDanger} onClick={() => remove(p)}>Delete</button>
                 </div>
@@ -1004,7 +1054,8 @@ function Complaints({ data, update }) {
         ))}
       </div>
       {rows.length === 0
-        ? <EmptyState title="Nothing logged" hint="Complaints and feedback from households will appear here." />
+        ? <EmptyState title={filter === 'All' ? 'Nothing logged yet' : `No ${filter.toLowerCase()} entries`}
+            hint={filter === 'All' ? 'Complaints and feedback from households will appear here. Use Log entry to add the first one.' : `No ${filter.toLowerCase()} entries match this filter yet. Log one or switch back to All.`} />
         : <div className="space-y-3">{rows.map((c) => (
             <div key={c.id} className={card}>
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -1066,8 +1117,12 @@ function Salary({ data, update, print }) {
     print({ title: 'Salary Slip', subtitle: `Month ${r.month} · Due ${r.dueDate}`,
       head: ['Worker', 'Household', 'Salary', 'Paid', 'Balance', 'Status'],
       rows: [[workerById(data, p?.workerId)?.name || '', householdById(data, p?.householdId)?.name || '',
-        fmtRs(r.amount), fmtRs(r.paidAmount), fmtRs(r.amount - r.paidAmount), salaryStatus(r)]],
-      foot: r.paidOn ? `Last payment ${r.paidOn} via ${r.method || 'Cash'}.` : 'No payment recorded yet.' });
+        fmtRs(r.amount), fmtRs(Math.min(r.paidAmount, r.amount)), fmtRs(Math.max(0, r.amount - r.paidAmount)), salaryStatus(r)]],
+      totalRow: ['Total', '', fmtRs(r.amount), fmtRs(Math.min(r.paidAmount, r.amount)),
+        fmtRs(Math.max(0, r.amount - r.paidAmount)), salaryStatus(r)],
+      foot: `Paid ${fmtRs(Math.min(r.paidAmount, r.amount))} + balance ${fmtRs(Math.max(0, r.amount - r.paidAmount))} = salary ${fmtRs(r.amount)}. `
+        + (r.paidOn ? `Last payment ${r.paidOn} via ${r.method || 'Cash'}.` : 'No payment recorded yet.'),
+      signatures: ['Worker', 'Household'] });
   };
 
   return (
@@ -1128,7 +1183,8 @@ function Commissions({ data, update, print }) {
     head: ['Start', 'Worker', 'Household', 'Commission', 'Received', 'Due', 'Status'],
     rows: rows.map((p) => [p.startDate, workerById(data, p.workerId)?.name || '', householdById(data, p.householdId)?.name || '',
       fmtRs(p.commission), fmtRs(Math.min(p.commissionPaid, p.commission)), fmtRs(Math.max(0, p.commission - p.commissionPaid)), commissionStatus(p)]),
-    foot: `Total ${fmtRs(totals.total)} · Received ${fmtRs(totals.received)} · Due ${fmtRs(totals.due)}`,
+    totalRow: ['', '', 'Total', fmtRs(totals.total), fmtRs(totals.received), fmtRs(totals.due), ''],
+    foot: `Received ${fmtRs(totals.received)} + due ${fmtRs(totals.due)} = total ${fmtRs(totals.total)} (${rows.length} placements).`,
   });
 
   return (
@@ -1147,7 +1203,7 @@ function Commissions({ data, update, print }) {
         {month && <button className={btnGhost} onClick={() => setMonth('')}>All months</button>}
       </div>
       {rows.length === 0
-        ? <EmptyState title="No commissions in this period" hint="Commissions appear when placements are created." />
+        ? <EmptyState title="No commissions in this period" hint={month ? `No placement with commission started in ${month}. Choose All months to see every commission.` : 'Commissions appear here when placements are created.'} />
         : <div className="space-y-3">{rows.map((p) => (
             <div key={p.id} className={card}>
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -1187,12 +1243,17 @@ function Reports({ data, session, print }) {
       workerById(data, p.workerId)?.name || '', householdById(data, p.householdId)?.name || '',
       fmtRs(p.commission), fmtRs(Math.min(p.commissionPaid, p.commission)),
       fmtRs(Math.max(0, p.commission - p.commissionPaid)), commissionStatus(p)]),
-    foot: `Total ${fmtRs(totals.total)} · Received ${fmtRs(totals.received)} · Due ${fmtRs(totals.due)}`,
+    totalRow: ['', '', 'Total', fmtRs(totals.total), fmtRs(totals.received), fmtRs(totals.due), ''],
+    foot: `Received ${fmtRs(totals.received)} + due ${fmtRs(totals.due)} = total ${fmtRs(totals.total)}.`,
   });
 
   return (
     <>
       <PageHead title="Reports" sub="Printable registers and CSV exports" />
+      {data.placements.length === 0 && (
+        <div className="mb-5"><EmptyState title="No placements to report yet"
+          hint="Reports fill in once placements exist. Add workers and households, create a placement, then print the register or export CSV from here." /></div>
+      )}
       <div className="grid gap-4 md:grid-cols-2">
         <div className={card}>
           <h2 className="font-bold">Placement register</h2>
@@ -1260,7 +1321,9 @@ function Staff({ session }) {
         <Field label="Role"><select className={input} value={form.role} onChange={set('role')}><option value="operator">Operator</option><option value="owner">Owner</option></select></Field>
         <div className="flex items-end"><button className={btn} disabled={busy}>Create staff account</button></div>
       </form>
-      <div className="space-y-3">
+      {accounts.length === 0
+        ? <EmptyState title="No staff accounts yet" hint="Create the first operator account with the form above." />
+        : <div className="space-y-3">
         {accounts.map((a) => (
           <div key={a.email} className={card}>
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -1270,7 +1333,7 @@ function Staff({ session }) {
             {a.email !== session.email && <button className={`${btnDanger} mt-3`} onClick={() => remove(a)}>Remove account</button>}
           </div>
         ))}
-      </div>
+      </div>}
     </>
   );
 }

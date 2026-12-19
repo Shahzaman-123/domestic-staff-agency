@@ -13,12 +13,26 @@ input, select, textarea { outline: none; }
 input:focus, select:focus, textarea:focus { border-color: #5b7a5e !important; box-shadow: 0 0 0 2px #e6efe4; }
 .print-only { display: none; }
 @media print {
+  @page { margin: 16mm 14mm; }
   .no-print, .screen-only { display: none !important; }
-  .print-only { display: block; color: #000; font-family: system-ui, "Segoe UI", Roboto, sans-serif; padding: 24px; }
-  .print-only h1 { font-size: 22px; font-weight: 700; margin: 0 0 2px; }
-  .print-only p { margin: 2px 0 10px; font-size: 13px; color: #333; }
+  body { background: #fff; }
+  .print-only { display: block; color: #111; font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
+  .print-head { display: flex; align-items: center; gap: 12px; border-bottom: 3px solid #3f5a43; padding-bottom: 10px; }
+  .print-head img { width: 44px; height: 44px; }
+  .print-only h1 { font-size: 21px; font-weight: 700; margin: 0; color: #3f5a43; }
+  .print-agency-sub { margin: 1px 0 0; font-size: 12px; color: #555; }
+  .print-title { font-size: 16px; font-weight: 700; margin: 16px 0 2px; }
+  .print-sub { margin: 0 0 12px; font-size: 13px; color: #333; }
   .print-only table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .print-only th, .print-only td { border: 1px solid #999; padding: 6px 8px; text-align: left; }
-  .print-only th { background: #eee; }
-  .print-only .print-foot { margin-top: 14px; font-size: 12px; color: #555; }
+  .print-only thead { display: table-header-group; }
+  .print-only tfoot { display: table-footer-group; }
+  .print-only tr { break-inside: avoid; page-break-inside: avoid; }
+  .print-only th, .print-only td { border: 1px solid #b9c4b6; padding: 6px 8px; text-align: left; vertical-align: top; }
+  .print-only th { background: #e6efe4; color: #3f5a43; font-weight: 700; }
+  .print-only .print-total td { background: #e6efe4; border-top: 2px solid #3f5a43; font-weight: 700; }
+  .print-foot { margin-top: 14px; font-size: 12px; color: #444; line-height: 1.5; }
+  .print-signatures { display: flex; gap: 32px; margin-top: 44px; }
+  .print-signature { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #333; }
+  .print-signature-line { display: block; border-bottom: 1px solid #111; height: 28px; }
+  .print-signature-date { color: #666; margin-top: 6px; }
 }

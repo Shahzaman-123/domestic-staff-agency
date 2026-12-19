@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Open door with welcome arc">
+  <title>Option 2 — Open door, welcome arc</title>
+  <rect width="128" height="128" rx="28" fill="#5b7a5e"/>
+  <path d="M20 60 64 24l44 36" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 54v50h64V54" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52 104V72a12 12 0 0 1 24 0v32" fill="#3f5a43"/>
+  <circle cx="70" cy="89" r="3.5" fill="#ffffff"/>
+  <path d="M40 104h48" stroke="#cfe0cb" stroke-width="6" stroke-linecap="round"/>
+</svg>

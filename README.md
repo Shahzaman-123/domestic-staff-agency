@@ -15,6 +15,7 @@ npm run preview    # serve the production build
 npm run verify     # logic checks (reconciliation, guarantees, replacements, roles)
 npm run qa         # headless-browser QA (needs preview on :4174 + Chrome CDP on :9224)
 npm run qa:day2    # deep CRUD-by-use QA (needs preview on :4175 + Chrome CDP on :9225)
+npm run qa:day3    # print + empty-state QA (needs preview on :4176 + Chrome CDP on :9226)
 ```
 
 First visit: create the **owner account with your own email** at `/signup`
@@ -61,11 +62,14 @@ already received; editing a placement salary syncs the current month's
 salary record; duplicate CNICs, future attendance and manual Placed-status
 flips are refused.
 
-## Firebase connect steps (Google sign-in + email verification)
+## Firebase (Google sign-in + email verification) — CONNECTED 18 Dec 2026
 
-Auth works today with local email accounts (salted SHA-256 passwords,
-persistent session). To activate **Sign in with Google** and **email
-verification**:
+Firebase project `domestic-staff-agency` (Spark, free) is created on the
+owner's account: Email/Password + Google providers enabled, authorized
+domains include `domestic-staff-agency.shahzamaniqbal-studio.workers.dev`
+and `localhost`, web app registered, config wired via `.env`
+(gitignored). Live Google sign-in test still pending the workers.dev
+toggle. Original connect steps, for reference:
 
 1. Create a project at https://console.firebase.google.com (free Spark plan).
 2. Authentication → Sign-in method → enable **Email/Password** and **Google**.
@@ -88,3 +92,38 @@ sign-in and email verification activate once Firebase is connected.
   (`not_found_handling: single-page-application`) so deep routes like
   `/placements` survive refresh.
 - No secrets in code: verify script scans for key literals.
+
+## Day 3 (19 Dec 2026) — print views, empty states, logo prep
+
+- **Placement agreement print**: every placement row has **Print
+  agreement** — worker/role, household/area, start date, salary,
+  guarantee end, terms, and Worker / Household / Agency signature lines.
+  Commission terms print for the owner only; an operator's agreement
+  contains no commission figures at all.
+- **Print polish**: agency header with logo + green rule, `@page`
+  margins, repeating table header, no row breaks across pages, bold
+  totals row. Salary slips now carry a totals row and a
+  "paid + balance = salary" line plus signature lines; commission
+  reports (Commissions page and Reports page) carry a totals row and a
+  "received + due = total" line.
+- **Empty states**: audited all modules — every list shows a helpful
+  empty state, and filtered/search no-match states now say so
+  (workers, households, placements filters, complaints filters,
+  commissions month). Reports and Staff gained empty states too.
+- **Logo options**: three deterministic SVGs in
+  `verification/logo-options/` (Sketchly skipped at 06:00 per rule);
+  option-1 (house with person) recommended. `public/favicon.svg`
+  unchanged — Day 4 applies the chosen logo.
+- **QA**: `scripts/qa-day3.mjs` (44 checks: empty states, agreement /
+  slip / commission print DOM + reconciliation, operator agreement has
+  no commission, print-media visibility, mobile 390px, console clean).
+  Full run: verify 167/167, qa-browser 31/31, qa-day2 71/71,
+  qa-day3 44/44. Browser QA runs against a build with empty
+  `VITE_FIREBASE_*` overrides (local auth) so test sign-ups never create
+  accounts in the real Firebase project; the production build keeps the
+  Firebase config from `.env`.
+- **Honest gaps (unchanged)**: data is localStorage-only (no shared
+  database/backup); workers.dev still 404 pending the Cloudflare
+  toggle, so no live link yet; Google sign-in live test still pending
+  that toggle; Groq live answers untested (no key pasted yet, offline
+  assistant verified).

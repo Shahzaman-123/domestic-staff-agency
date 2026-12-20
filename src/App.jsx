@@ -128,7 +128,7 @@ function AuthPage({ mode, setSessionState }) {
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
       <div className={card}>
-        <img src="/favicon.svg" alt="" className="h-14 w-14 rounded-2xl" />
+        <img src="/logo.svg" alt="" className="h-14 w-14 rounded-2xl" />
         <h1 className="mt-3 text-xl font-bold">Domestic Staff Agency Desk</h1>
         <p className="mt-1 text-sm text-stone-500">
           {mode === 'signup'
@@ -170,7 +170,7 @@ function Shell({ data, update, session, setSessionState, print, printDoc }) {
     <div className="screen-only flex min-h-screen">
       <aside className="no-print sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-[#3f5a43] text-white md:flex">
         <div className="p-5">
-          <img src="/favicon.svg" alt="" className="mb-3 h-12 w-12 rounded-xl bg-white p-1" />
+          <img src="/logo.svg" alt="" className="mb-3 h-12 w-12 rounded-xl bg-white p-1" />
           <p className="text-lg font-bold leading-tight">{data.settings.agencyName}</p>
           <p className="text-xs text-[#cfe0cb]">{data.settings.city} · Domestic Staff Agency</p>
         </div>
@@ -230,7 +230,7 @@ function Shell({ data, update, session, setSessionState, print, printDoc }) {
     {printDoc && (
       <div className="print-only">
         <div className="print-head">
-          <img src="/favicon.svg" alt="" />
+          <img src="/logo.svg" alt="" />
           <div>
             <h1>{data.settings.agencyName}</h1>
             <p className="print-agency-sub">{data.settings.city} · Domestic Staff Agency</p>

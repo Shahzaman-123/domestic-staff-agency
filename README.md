@@ -127,3 +127,17 @@ sign-in and email verification activate once Firebase is connected.
   toggle, so no live link yet; Google sign-in live test still pending
   that toggle; Groq live answers untested (no key pasted yet, offline
   assistant verified).
+
+## Day 4 (20 Dec 2026) — completion
+- Logo option-1 applied (`public/logo.svg` + favicon; login, sidebar,
+  print header). Sketchly skipped (06:00 rule), local logo used.
+- Final QA sweep re-run: verify 167/167, qa-browser 31/31,
+  qa-day2 71/71, qa-day3 44/44, console clean, secrets scan clean,
+  production build OK (main 359.68 kB).
+- Cloudflare Day-4 build redeployed via API (8 files, SPA fallback);
+  workers.dev toggle still disabled — dashboard Google sign-in failed
+  again 20 Dec (verification error, one attempt). `vercel.json` added
+  for an interim Vercel link (SPA rewrite).
+- Full report: `COMPLETION-REPORT-2026-12-20.md`. Gaps unchanged:
+  localStorage-only, Google/verification live test pending public
+  domain, Groq live untested.
